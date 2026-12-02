@@ -30,6 +30,15 @@ class Data_mapel extends CI_Controller {
             $data_ok[] = $d['kelompok'];
             $data_ok[] = $d['kd_singkat'];
             $data_ok[] = $d['nama'];
+
+            $kategori = $d['kategori_penilaian'] ?? 'without_performance';
+            $label_kategori = array(
+                'without_written' => 'Without Written',
+                'with_performance' => 'With Performance',
+                'without_performance' => 'Without Performance'
+            );
+            $data_ok[] = $label_kategori[$kategori] ?? 'Without Performance';
+
             $data_ok[] = $d['kkm'];
             $data_ok[] = $d['lang'] == 'id' ? 'Indonesia' : 'English';
             //$data_ok[3] = ($d['is_sikap'] == "0") ? '<i class="fa fa-minus-circle"></i>' : '<i class="fa fa-check-circle"></i>';
@@ -62,6 +71,7 @@ class Data_mapel extends CI_Controller {
             $d['data']['nama'] = "";
             $d['data']['kkm'] = "";
             $d['data']['lang'] = "";
+            $d['data']['kategori_penilaian'] = "without_performance";
         } else {
             $d['data'] = $q;
         }
@@ -74,15 +84,21 @@ class Data_mapel extends CI_Controller {
 
         $d['status'] = "";
         $d['data'] = "";
+        $kategori_penilaian = $p['kategori_penilaian'] ?? 'without_performance';
+        $kategori_valid = array('without_written', 'with_performance', 'without_performance');
+        if (!in_array($kategori_penilaian, $kategori_valid, true)) {
+            j(array("status" => "gagal", "data" => "Kategori penilaian SOP tidak valid"));
+            return;
+        }
 
         if ($p['_mode'] == "add") {
 
-            $this->db->query("INSERT INTO m_mapel (kelompok,tambahan_sub,nama,kd_singkat,kkm, lang) VALUES ('".$p['kelompok']."','".$p['tambahan_sub']."','".$p['nama']."', '".$p['kd_singkat']."','".$p['kkm']."','".$p['lang']."')");
+            $this->db->query("INSERT INTO m_mapel (kelompok,tambahan_sub,nama,kd_singkat,kkm, lang, kategori_penilaian) VALUES ('".$p['kelompok']."','".$p['tambahan_sub']."','".$p['nama']."', '".$p['kd_singkat']."','".$p['kkm']."','".$p['lang']."','".$kategori_penilaian."')");
 
             $d['status'] = "ok";
             $d['data'] = "Data berhasil disimpan";
         } else if ($p['_mode'] == "edit") {
-            $this->db->query("UPDATE m_mapel SET kelompok = '".$p['kelompok']."',tambahan_sub='".$p['tambahan_sub']."', kd_singkat = '".$p['kd_singkat']."', nama = '".$p['nama']."', kkm = '".$p['kkm']."', lang = '".$p['lang']."' WHERE id = '".$p['_id']."'");
+            $this->db->query("UPDATE m_mapel SET kelompok = '".$p['kelompok']."',tambahan_sub='".$p['tambahan_sub']."', kd_singkat = '".$p['kd_singkat']."', nama = '".$p['nama']."', kkm = '".$p['kkm']."', lang = '".$p['lang']."', kategori_penilaian = '".$kategori_penilaian."' WHERE id = '".$p['_id']."'");
 
             $d['status'] = "ok";
             $d['data'] = "Data berhasil disimpan";
@@ -109,6 +125,11 @@ class Data_mapel extends CI_Controller {
         $this->d['p_tambahansub'] = array("mid"=>"Mid","final"=>"Final","NO"=>"All");
         $this->d['p_nilaisikap'] = array("1"=>"Ada Nilai Sikap","0"=>"Tidak ada nilai sikap");
         $this->d['p_language'] = array("id"=>"Indonesia","eng"=>"English");
+        $this->d['p_kategori_penilaian'] = array(
+            "without_performance" => "Without Performance-Based Assessment",
+            "with_performance" => "With Performance-Based Assessment",
+            "without_written" => "Without Written Examination"
+        );
 
         $this->load->view("template_utama", $this->d);
     }

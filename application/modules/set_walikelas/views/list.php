@@ -17,7 +17,8 @@
                     <thead>
                         <td width="10%">No</td>
                         <td width="20%">Nama Kelas</td>
-                        <td width="50%">Nama Guru</td>
+                        <td width="35%">Nama Guru</td>
+                        <td width="15%">Username Guru</td>
                         <td width="20%">Aksi</td>
                     </thead>
 

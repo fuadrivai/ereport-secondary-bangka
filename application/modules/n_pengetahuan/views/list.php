@@ -1,17 +1,17 @@
 <div class="row">
 
-   <div class="col-md-12">
+    <div class="col-md-12">
         <div class="alert alert-warning" style="color: #000">
             <b>Instructions:</b><br>
             <ul>
                 <li>This menu is used to input knowledge scores for the subject <b><i>
                     <?php echo $detil_mp['nmmapel'] . ", Class " . $detil_mp['nmkelas']; ?>.
                 </i></b> The scoring is integrated with the <b>Agilix Buzz LMS</b>.</li>
-                
+
                 <li>If the basic competencies have not been added yet, please click the <b><i>Add Topic</i></b> button. Each competency will be created as a gradable item in Buzz LMS under the <b>"E-report Score → Knowledge"</b> folder. To edit or delete a competency name, click the "<i class="fa fa-pencil"></i>" or "<i class="fa fa-remove"></i>" button respectively.</li>
-                
+
                 <li>To enter student scores, go to the <b>Agilix Buzz LMS gradebook</b> and input scores under each corresponding competency item. All scores should be entered on a <b><i>scale of 1–100</i></b>.</li>
-                
+
                 <li>If there are any updates or changes to scores in Buzz, please click the <b><i>Import Score from Buzz LMS</i></b> button to synchronize the latest scores into this system.</li>
             </ul>
 
@@ -23,33 +23,42 @@
                 <a href="<?php echo base_url(); ?>view_mapel" class="btn btn-info">
                     <i class="fa fa-arrow-left"></i> Back to Subject List
                 </a>
-                <!--<a href="<?php echo base_url(); ?>n_pengetahuan/cetak/<?php echo $detil_mp['id_mapel']."-".$detil_mp['id_kelas']; ?>" class="btn btn-warning" target="_blank">-->
-                <!--    <i class="fa fa-print"></i> Print Report-->
-                <!--</a>-->
-                <!--<a href="<?php echo base_url(); ?>n_pengetahuan/import/<?php echo $detil_mp['id_mapel']."-".$detil_mp['id_kelas']; ?>" class="btn btn-danger">-->
-                <!--    <i class="fa fa-download"></i> Download Excel Template-->
-                <!--</a>-->
-            
-                <!--<a href="<?php echo base_url(); ?>n_pengetahuan/upload/<?php echo $detil_mp['id_mapel']."-".$detil_mp['id_kelas']; ?>" class="btn btn-success">-->
-                <!--    <i class="fa fa-upload"></i> Upload Excel File-->
-                <!--</a>-->
-                <a href="#" class="btn btn-success" onclick="return importFromBuzz();">
-                    <i class="fa fa-cloud-download"></i> Import Scores from Buzz LMS
-                </a>
-                <a href="#" class="btn btn-success" onclick="return create_gradebook_items_in_buzz();">
-                    <i class="fa fa-refresh"></i> Synchronize Topics to Buzz LMS
-                </a>
+                 <?php if($detil_mp['kd_singkat']=="BTQ" || $detil_mp['kd_singkat']=="TH" || $detil_mp['kd_singkat']=="HMT") {?>
+                    <a href="<?php echo base_url(); ?>n_pengetahuan/cetak/<?php echo $detil_mp['id_mapel']."-".$detil_mp['id_kelas']; ?>" class="btn btn-warning" target="_blank">
+                        <i class="fa fa-print"></i> Print Report
+                    </a>
+                    <a href="<?php echo base_url(); ?>n_pengetahuan/import/<?php echo $detil_mp['id_mapel']."-".$detil_mp['id_kelas']; ?>" class="btn btn-danger">
+                        <i class="fa fa-download"></i> Download Excel Template
+                    </a>
+
+                    <a href="<?php echo base_url(); ?>n_pengetahuan/upload/<?php echo $detil_mp['id_mapel']."-".$detil_mp['id_kelas']; ?>" class="btn btn-success">
+                        <i class="fa fa-upload"></i> Upload Excel File
+                    </a>
+                 <?php } else {?>
+                    <a href="#" class="btn btn-success" onclick="return importFromBuzz();">
+                        <i class="fa fa-cloud-download"></i> Import Scores from Buzz LMS
+                    </a>
+                    <a href="#" class="btn btn-success" onclick="return create_gradebook_items_in_buzz();">
+                        <i class="fa fa-refresh"></i> Synchronize Topics to Buzz LMS
+                    </a>
+                 <?php }?>
             </div>
         </div>
     </div>
     <div class="col-md-12">
         <div class="card">
             <div class="header">
-                <h5 class="title"><?php if ($detil_mp['tingkat'] == '7' || $detil_mp['tingkat'] == '10') { ?>Sumatif
-                    <?php } else { ?> Knowledge
-                    <?php } ?> Score &raquo;
-                    <?php echo $detil_mp['nmmapel'] . " - " . $detil_mp['nmkelas']; ?>
-                </h5>
+                <?php
+                $kategori_mp = $kategori_sop ?? get_kategori_penilaian_mapel($detil_mp['id_mapel']);
+                if ($kategori_mp === 'without_written') {
+                    $header_title = "Unit Tests & Alternative Assessment";
+                } elseif ($kategori_mp === 'with_performance') {
+                    $header_title = "Written Assessment (Summative)";
+                } else {
+                    $header_title = ($detil_mp['tingkat'] == '7' || $detil_mp['tingkat'] == '10') ? "Summative Assessment" : "Knowledge / Summative";
+                }
+                ?>
+                <h5 class="title"><?= $header_title; ?> &raquo; <?= $detil_mp['nmmapel'] . " - " . $detil_mp['nmkelas']; ?></h5>
             </div>
             <div class="content">
                 <p>
@@ -58,8 +67,19 @@
                 <ul class="list-group" id="list_kd">
                     <div id="list_kd_2" style="margin-bottom: 10px"></div>
 
-                    <li class="list-group-item" onclick="return view_kd(<?php echo $detil_mp['id_mapel'].", ".$detil_mp['id_kelas']; ?>,'t');"><a href="#"><i class="fa fa-chevron-right"></i>  Midterm Score</a></li>
-                    <li class="list-group-item" onclick="return view_kd(<?php echo $detil_mp['id_mapel'].", ".$detil_mp['id_kelas']; ?>,'a');"><a href="#"><i class="fa fa-chevron-right"></i>  Final Score</a></li>
+                    <?php
+                    if ($kategori_mp === 'without_written') {
+                    ?>
+                        <li class="list-group-item" onclick="return view_kd(<?php echo $detil_mp['id_mapel'].", ".$detil_mp['id_kelas']; ?>,'p');"><a href="#"><i class="fa fa-chevron-right"></i>  Alternative Assessment</a></li>
+                    <?php } else {
+                        $final_title = ($semester == 2) ? "End-of-Year Score" : "Final Score";
+                    ?>
+                        <li class="list-group-item" onclick="return view_kd(<?php echo $detil_mp['id_mapel'].", ".$detil_mp['id_kelas']; ?>,'t');"><a href="#"><i class="fa fa-chevron-right"></i>  Midterm Score</a></li>
+                        <li class="list-group-item" onclick="return view_kd(<?php echo $detil_mp['id_mapel'].", ".$detil_mp['id_kelas']; ?>,'a');"><a href="#"><i class="fa fa-chevron-right"></i>  <?= $final_title; ?></a></li>
+                        <?php if ($kategori_mp === 'with_performance') { ?>
+                            <li class="list-group-item" onclick="return view_kd(<?php echo $detil_mp['id_mapel'].", ".$detil_mp['id_kelas']; ?>,'p');"><a href="#"><i class="fa fa-chevron-right"></i>  Practical Test Score</a></li>
+                        <?php } ?>
+                    <?php } ?>
                     <li class="list-group-item" onclick="return view_kd(<?php echo $detil_mp['id_mapel'].", ".$detil_mp['id_kelas']; ?>,'c');"><a href="#"><i class="fa fa-chevron-right"></i>  CATATAN DIKNAS</a></li>
                 </ul>
             </div>
@@ -124,7 +144,6 @@
                             <!--<p style="color: red; font-size: 10pt">DILARANG memakai spasi, koma, strip. Contoh : K01</p>-->
                         </div>
                     </div>
-
                 </div>
 
                 <div class="modal-footer">
@@ -137,6 +156,8 @@
 </div><!-- /.modal -->
 <script type="text/javascript">
     id_guru_mapel = <?php echo $this->uri->segment(3); ?>;
+    let kelompokMapel = "<?= $detil_mp['kelompok'] ?>";
+    let isBtq = <?=($detil_mp['kd_singkat'] == "BTQ" || $detil_mp['kd_singkat'] == "TH" || $detil_mp['kd_singkat'] == "HMT")?"true":"false";?>;
     $(document).on("ready", function () {
         view_kd(0, 0);
         list_kd();
@@ -193,10 +214,14 @@
                     html = '<table class="table table-condensed table-bordered table-hover"><thead><tr><th width="10%">No</th><th width="60%">Nama</th><th width="30%">Nilai</th></tr></thead><tbody>';
                     var i = 1;
                     $.each(data.data, function (k, v) {
-                        html += '<tr><td>' + i + '</td><td>' + v.nama + '</td><td><input name="id_siswa[]" type="hidden" value="' + v.ids + '"><input readonly name="nilai[]" type="number" min="0" max="100" class="form-control input-sm" value="' + v.nilai + '"></td></tr>';
+                        html +=  `<tr><td>${i}</td><td>${v.nama}</td><td><input name="id_siswa[]" type="hidden" value="${v.ids}"><input ${isBtq?'':"disabled"} name="nilai[]" type="number" min="0" max="100" class="form-control input-sm" value="${v.nilai}"></td></tr>`;
                         i++;
                     });
+                    if(isBtq){
+                        html += '</tbody></table><p><button type="submit" class="btn btn-success" id="tbSimpan"><i class="fa fa-check"></i> Simpan</button> &nbsp; <a href="#" class="btn btn-warning" onclick="return view_kd(0, 0);"><i class="fa fa-minus-circle"></i> Batal</a></p>';
+                    }
                 }
+
                 $("#load_nilai").html(html);
             });
 
@@ -226,31 +251,7 @@ function importFromBuzz() {
     });
     return false;
 }
-function create_gradebook_items_in_buzz() {
-    if (!confirm("Are you sure you want to synchronize topics from Buzz LMS?")) return false;
 
-    $.ajax({
-        type: "GET",
-        url: base_url + "n_pengetahuan/create_gradebook_items_in_buzz/<?php echo $detil_mp['id_mapel'] . '-' . $detil_mp['id_kelas']; ?>",
-        beforeSend: function () {
-            noti("info", "Syncronize topic to Buzz LMS, please wait...");
-        },
-        success: function (response) {
-            if (response.status === "sukses" || response.status === "success") {
-                noti("success", response.data || "Scores imported successfully!");
-                // Optional: refresh view_kd if needed
-                view_kd(0, 0);
-            } else {
-                noti("danger", response.data || "Failed to import scores.");
-            }
-        },
-        error: function (xhr, status, error) {
-            noti("danger", "An error occurred while importing: " + error);
-        }
-    });
-
-    return false;
-}
     function edit(id) {
         if (id == 0) {
             $("#_mode").val('add');
@@ -332,7 +333,14 @@ function create_gradebook_items_in_buzz() {
                 var h = '';
                 if (data.length > 0) {
                     $.each(data, function (i, v) {
-                        h += '<li class="list-group-item"><a href="#" onclick="return view_kd(' + v.id + ', <?= $detil_mp['id_kelas']; ?>);">(' + v.no_kd + ') ' + v.nama_kd + '</a><div class="pull-right"><a href="#" onclick="return edit(' + v.id + ');" class="btn btn-xs btn-success"><i class="fa fa-pencil"></i> </a><a href="#" onclick="return hapus(' + v.id + ');" class="btn btn-xs btn-danger"><i class="fa fa-remove"></i> </a></div></li>';
+                        if(kelompokMapel === "TAHFIZ"){
+                            h += '<li class="list-group-item"><a href="#" onclick="return view_kd(' + v.id + ', <?= $detil_mp['id_kelas']; ?>);">(' + v.no_kd + ') ' + v.nama_kd + '</a><div class="pull-right"><a href="#" onclick="return edit(' + v.id + ');" class="btn btn-xs btn-success"><i class="fa fa-pencil"></i> </a><a href="#" onclick="return hapus(' + v.id + ');" class="btn btn-xs btn-danger"><i class="fa fa-remove"></i> </a></div></li>';
+                        }else{
+                            h += '<li class="list-group-item"><a href="#" onclick="return view_kd(' + v.id + ', <?= $detil_mp['id_kelas']; ?>);">(' + v.no_kd + ') ' + v.nama_kd + '</a><div class="pull-right"><a href="#" onclick="return edit(' + v.id + ');" class="btn btn-xs btn-success"><i class="fa fa-pencil"></i> </a><a href="#" onclick="return hapus(' + v.id + ');" class="btn btn-xs btn-danger"><i class="fa fa-remove"></i> </a></div></li>';
+
+                            // h += '<li class="list-group-item"><a href="#" onclick="return view_kd(' + v.id + ', <?= $detil_mp['id_kelas']; ?>);">(' + v.no_kd + ') ' + v.nama_kd + '</a><div class="pull-right"><a href="#" onclick="return edit(' + v.id + ');" class="btn btn-xs btn-success"><i class="fa fa-pencil"></i> </a></div></li>';
+                        }
+
                     });
                 } else {
                     h += '<div class="alert alert-info">KD Belum satupun diinputkan</div>';
@@ -342,4 +350,30 @@ function create_gradebook_items_in_buzz() {
             }
         });
     }
+
+function create_gradebook_items_in_buzz() {
+    if (!confirm("Are you sure you want to synchronize topics from Buzz LMS?")) return false;
+
+    $.ajax({
+        type: "GET",
+        url: base_url + "n_pengetahuan/create_gradebook_items_in_buzz/<?php echo $detil_mp['id_mapel'] . '-' . $detil_mp['id_kelas']; ?>",
+        beforeSend: function () {
+            noti("info", "Syncronize topic to Buzz LMS, please wait...");
+        },
+        success: function (response) {
+            if (response.status === "sukses" || response.status === "success") {
+                noti("success", response.data || "Scores imported successfully!");
+                // Optional: refresh view_kd if needed
+                view_kd(0, 0);
+            } else {
+                noti("danger", response.data || "Failed to import scores.");
+            }
+        },
+        error: function (xhr, status, error) {
+            noti("danger", "An error occurred while importing: " + error);
+        }
+    });
+
+    return false;
+}
 </script>

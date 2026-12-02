@@ -184,6 +184,7 @@ function generate_menu($level, $is_wali = false)
 		<li><a href="' . base_url() . 'lesson_plan"><i class="pe-7s-magic-wand"></i><p>Lesson Plan Generator <span class="flying-badge">NEW</span></p></a></li>
 		<li><a href="' . base_url() . 'view_mapel"><i class="pe-7s-note2"></i><p>Subjects</p></a></li>
 		            <li><a href="' . base_url() . 'riwayat_mengajar"><i class="pe-7s-file"></i><p>Teaching History</p></a></li>
+		            <li><a href="' . base_url() . 'view_ledger"><i class="pe-7s-bookmarks"></i><p>View Ledger</p></a></li>
 					';
 		$menu .= $is_wali == TRUE ? '<li class="devider"></li>
 		                            <li><a href="' . base_url() . 'pengumuman"><i class="pe-7s-bell"></i><p>Pengumuman</p></a></li>
@@ -476,30 +477,15 @@ function get_nilai_utama($table, $id_siswa, $tasm, $mid = false)
 }
 function get_nilai_uts($table, $id_siswa, $tasm, $mid = false)
 {
-	$query = "OR
-                        a.jenis= 'c'
-                        AND a.id_siswa = $id_siswa
-                        AND a.tasm = '" . $tasm . "'
-                        OR
-                        a.jenis= 'a'
-                        AND a.id_siswa = $id_siswa
-                        AND a.tasm = '" . $tasm . "'
-                        OR
-                        a.jenis= 'p'
-                        AND a.id_siswa = $id_siswa
-                        AND a.tasm = '" . $tasm . "'";
-	$query = $mid ? "" : $query;
 	$CI2 = &get_instance();
 	$ambil_uts = $CI2->db->query("SELECT 
                         c.id idmapel, c.kkm, c.lang, a.tasm, c.kd_singkat, a.jenis, a.catatan, a.nilai as nilai
                         FROM $table a
                         INNER JOIN m_mapel c ON a.id_mapel_kd = c.id
-                        WHERE 
-                        a.jenis= 't'
-                        AND a.id_siswa = $id_siswa
-                        AND a.tasm = '" . $tasm . "'
-                        $query
-                        ")->result_array();
+                        WHERE a.jenis IN ('t', 'a', 'p', 'b', 'c')
+                          AND a.id_siswa = ?
+                          AND a.tasm = ?
+                        ", [$id_siswa, $tasm])->result_array();
 	return $ambil_uts;
 }
 
