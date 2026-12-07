@@ -49,7 +49,12 @@
         <br>
       <?php endforeach; ?>
     <?php elseif ($result['question']['question_type'] === 'RADIO' || $result['question']['question_type'] === 'CHECKBOX'): ?>
-      <?php foreach ($result['summary'] as $option): ?>
+      <?php
+        $option_summaries = $result['question']['question_type'] === 'RADIO' && !empty($result['question']['comment_prompt'])
+          ? $result['summary']['options']
+          : $result['summary'];
+      ?>
+      <?php foreach ($option_summaries as $option): ?>
         <span><?= htmlspecialchars($option['label']); ?>: <?= (int) $option['count']; ?></span>
         <?php if (!empty($option['label_indonesian'])): ?>
           <br><small><em><?= htmlspecialchars($option['label_indonesian']); ?></em></small>
@@ -63,6 +68,19 @@
         <?php endif; ?>
         <br>
       <?php endforeach; ?>
+      <?php if ($result['question']['question_type'] === 'RADIO' && !empty($result['question']['comment_prompt'])): ?>
+        <h5>
+          <?= htmlspecialchars($result['question']['comment_prompt']); ?>
+          <?php if (!empty($result['question']['comment_prompt_indonesian'])): ?>
+            <br><small><em><?= htmlspecialchars($result['question']['comment_prompt_indonesian']); ?></em></small>
+          <?php endif; ?>
+        </h5>
+        <?php if (!empty($result['summary']['comments'])): ?>
+          <ul><?php foreach ($result['summary']['comments'] as $comment): ?><li><?= nl2br(htmlspecialchars($comment)); ?></li><?php endforeach; ?></ul>
+        <?php else: ?>
+          <p class="text-muted">No essay responses.</p>
+        <?php endif; ?>
+      <?php endif; ?>
     <?php else: ?>
       <ul><?php foreach ($result['summary'] as $answer): ?><li><?= nl2br(htmlspecialchars($answer)); ?></li><?php endforeach; ?></ul>
     <?php endif; ?>

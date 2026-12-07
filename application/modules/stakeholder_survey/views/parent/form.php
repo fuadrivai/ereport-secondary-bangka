@@ -1032,6 +1032,29 @@ $old_answers = is_array($old_answers) ? $old_answers : array();
             </label>
             <?php endforeach; ?>
           </div>
+          <?php if (!empty($question['comment_prompt'])): ?>
+          <?php
+            $comment_answer = isset($old_comments[$question['id']]) ? $old_comments[$question['id']] : '';
+            $comment_max_length = !empty($question['max_length']) ? (int) $question['max_length'] : 10000;
+          ?>
+          <div class="matrix-comment">
+            <label for="q<?= (int) $question['id']; ?>-comment">
+              <?= $escape($question['comment_prompt']); ?>
+              <?php if (!empty($question['comment_prompt_indonesian'])): ?>
+              <small class="indonesian-copy"><?= $escape($question['comment_prompt_indonesian']); ?></small>
+              <?php endif; ?>
+              <?php if (isset($question['comment_required']) && $question['comment_required'] === 'Y'): ?>
+              <span class="required" aria-label="required">*</span>
+              <?php else: ?>
+              <small class="optional">Optional</small>
+              <?php endif; ?>
+            </label>
+            <textarea id="q<?= (int) $question['id']; ?>-comment" name="comments[<?= (int) $question['id']; ?>]" rows="4"
+              placeholder="Share your reason here..." maxlength="<?= $comment_max_length; ?>"
+              <?= isset($question['comment_required']) && $question['comment_required'] === 'Y' ? 'required' : ''; ?>><?= $escape($comment_answer); ?></textarea>
+            <div class="character-count"><span data-character-count>0</span> / <?= $comment_max_length; ?> characters</div>
+          </div>
+          <?php endif; ?>
 
           <?php else: ?>
           <?php $answer = isset($old_answers[$question['id']]) ? $old_answers[$question['id']] : ''; ?>

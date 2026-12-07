@@ -127,6 +127,9 @@
             <?php if ($question['question_type'] === 'CHECKBOX' && $question['is_ranked'] === 'Y'): ?>
               <small class="text-muted">(ranked)</small>
             <?php endif; ?>
+            <?php if ($question['question_type'] === 'RADIO' && !empty($question['comment_prompt'])): ?>
+              <br><small class="text-muted">+ essay follow-up<?= isset($question['comment_required']) && $question['comment_required'] === 'Y' ? ' (required)' : ''; ?></small>
+            <?php endif; ?>
           </td>
           <td>
             <?php
@@ -343,11 +346,12 @@
             </div>
           </div>
           <div class="form-group" id="matrix_comment_prompt">
-            <label class="col-sm-3">Comment prompt</label>
+            <label class="col-sm-3">Follow-up comment</label>
             <div class="col-sm-9">
               <textarea name="comment_prompt" id="comment_prompt" class="form-control" placeholder="Comment question in English"></textarea>
               <textarea name="comment_prompt_indonesian" id="comment_prompt_indonesian" class="form-control" style="margin-top:6px;" placeholder="Pertanyaan komentar dalam Bahasa Indonesia"></textarea>
-              <small class="help-block">The comment is optional for respondents.</small>
+              <label id="comment_required_setting" style="display:block;margin-top:8px;"><input type="checkbox" name="comment_required" id="comment_required" value="Y"> Require this follow-up for radio questions</label>
+              <small class="help-block">For radio questions, add an optional essay follow-up. For rating matrix, this remains optional.</small>
             </div>
           </div>
           <div class="form-group"><label class="col-sm-3">Target Classes</label>
@@ -494,6 +498,7 @@
   function updateQuestionTypeFields() {
     var type = $('#question_type').val();
     var isRatingMatrix = type === 'RATING_MATRIX';
+    var isRadio = type === 'RADIO';
     if (isRatingMatrix) {
       var englishLabels = $('#rating_label_rows input[name="rating_label[]"]').map(function () { return $(this).val(); }).get();
       var indonesianLabels = $('#rating_label_rows input[name="rating_label_indonesian[]"]').map(function () { return $(this).val(); }).get();
@@ -513,14 +518,25 @@
     $('#rating_labels').toggle(type === 'RATING' || isRatingMatrix);
     $('#rating_scale_field').toggle(type === 'RATING');
     $('#matrix_items').toggle(isRatingMatrix);
-    $('#essay_limit').toggle(type === 'ESSAY' || isRatingMatrix);
-    $('#essay_limit_label').text(isRatingMatrix ? 'Max Comment Characters' : 'Max Characters');
+    $('#essay_limit').toggle(type === 'ESSAY' || isRatingMatrix || (isRadio && $('#comment_prompt').val().trim() !== ''));
+    $('#essay_limit_label').text(isRatingMatrix || (isRadio && $('#comment_prompt').val().trim() !== '') ? 'Max Comment Characters' : 'Max Characters');
+    if (
+      type !== 'ESSAY'
+      && !isRatingMatrix
+      && !(isRadio && $('#comment_prompt').val().trim() !== '')
+    ) {
+      $('#essay_limit input[name="max_length"]').val('');
+    }
     $('#checkbox_limits').toggle(type === 'CHECKBOX');
     $('#checkbox_ranked').toggle(type === 'CHECKBOX');
     if (type !== 'CHECKBOX') {
       $('#is_ranked').prop('checked', false);
     }
-    $('#matrix_comment_prompt').toggle(isRatingMatrix);
+    $('#matrix_comment_prompt').toggle(isRatingMatrix || isRadio);
+    $('#comment_required_setting').toggle(isRadio);
+    if (!isRadio) {
+      $('#comment_required').prop('checked', false);
+    }
   }
 
   function updateRatingLabelFields(labels, labelsIndonesian) {
@@ -554,6 +570,7 @@
     $('#question_text_indonesian').val(question.question_indonesian || '');
     $('#comment_prompt').val(question.comment_prompt || '');
     $('#comment_prompt_indonesian').val(question.comment_prompt_indonesian || '');
+    $('#comment_required').prop('checked', question.comment_required === 'Y');
     $('#question_type').val(question.question_type);
     $('#sort_order').val(question.sort_order);
     $('input[name="is_required"]').prop('checked', question.is_required === 'Y');
@@ -611,6 +628,7 @@
   $(function () {
     $('#question_modal').appendTo('body');
     $('#question_type').on('change', updateQuestionTypeFields);
+    $('#comment_prompt').on('input', updateQuestionTypeFields);
     $('#rating_scale').on('change', function () {
       updateRatingLabelFields();
     });

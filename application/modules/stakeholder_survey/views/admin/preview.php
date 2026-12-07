@@ -297,6 +297,20 @@
               </label>
             <?php endforeach; ?>
           </div>
+          <?php if (!empty($question['comment_prompt'])): ?>
+            <div class="preview-target">
+              <strong><?= htmlspecialchars($question['comment_prompt']); ?></strong>
+              <?php if (!empty($question['comment_prompt_indonesian'])): ?>
+                <br><em><?= htmlspecialchars($question['comment_prompt_indonesian']); ?></em>
+              <?php endif; ?>
+              <?php if (isset($question['comment_required']) && $question['comment_required'] === 'Y'): ?>
+                <span class="required-mark">*</span>
+              <?php else: ?>
+                <small class="text-muted">Optional</small>
+              <?php endif; ?>
+              <textarea class="form-control preview-essay" disabled maxlength="<?= !empty($question['max_length']) ? (int) $question['max_length'] : 10000; ?>"></textarea>
+            </div>
+          <?php endif; ?>
         <?php else: ?>
           <textarea class="form-control preview-essay" disabled maxlength="<?= (int) $question['max_length']; ?>" placeholder="Essay response"></textarea>
         <?php endif; ?>
