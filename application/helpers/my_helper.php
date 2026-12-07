@@ -598,3 +598,14 @@ function insert_icb_pss_la($id_siswa, $tasm, $table, $id_rapor, $periode)
                             ,'" . $val["jenis"] . "','" . $val['nilai'] . "','" . addslashes($val["nama_kd"]) . "','" . $periode . "')");
 	}
 }
+if (!function_exists('release_session_lock')) {
+	/**
+	 * Release PHP file session lock early for long-running or parallel requests.
+	 */
+	function release_session_lock()
+	{
+		if (session_status() === PHP_SESSION_ACTIVE) {
+			session_write_close();
+		}
+	}
+}
