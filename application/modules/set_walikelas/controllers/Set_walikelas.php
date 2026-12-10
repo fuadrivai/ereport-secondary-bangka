@@ -16,24 +16,36 @@ class Set_walikelas extends CI_Controller {
     }
 
     public function datatable() {
-        $start = $this->input->post('start');
-        $length = $this->input->post('length');
+        $start = (int)$this->input->post('start');
+        $length = (int)$this->input->post('length');
         $draw = $this->input->post('draw');
         $search = $this->input->post('search');
+        $search_value = isset($search['value']) ? $search['value'] : '';
 
         $d_total_row = $this->db->query("SELECT id FROM t_walikelas a
                                         WHERE a.tasm = '".$this->d['tasm']."'
                                         ORDER BY id ASC")->num_rows();
     
-        $q_datanya = $this->db->query("SELECT a.id, b.nama nmguru, c.nama nmkelas
+        $q_datanya = $this->db->query("SELECT a.id, b.nama nmguru, c.nama nmkelas, d.username
                                     FROM t_walikelas a
                                     INNER JOIN m_guru b ON a.id_guru = b.id
                                     INNER JOIN m_kelas c ON a.id_kelas = c.id
+                                    LEFT JOIN (
+                                        SELECT konid, MIN(username) AS username
+                                        FROM m_admin
+                                        WHERE level = 'guru'
+                                        GROUP BY konid
+                                    ) d ON d.konid = b.id
                                     WHERE (a.tasm = '".$this->d['tasm']."') AND (
-                                    b.nama LIKE '%".$search['value']."%'
-                                    OR c.nama LIKE '%".$search['value']."%')
+                                    b.nama LIKE ?
+                                    OR d.username LIKE ?
+                                    OR c.nama LIKE ?)
                                     ORDER BY a.id ASC
-                                    LIMIT ".$start.", ".$length."")->result_array();
+                                    LIMIT ".$start.", ".$length, array(
+                                        '%'.$search_value.'%',
+                                        '%'.$search_value.'%',
+                                        '%'.$search_value.'%'
+                                    ))->result_array();
         $data = array();
         $no = ($start+1);
 
@@ -42,9 +54,10 @@ class Set_walikelas extends CI_Controller {
             $data_ok[0] = $no++;
             $data_ok[1] = $d['nmkelas'];
             $data_ok[2] = $d['nmguru'];
+            $data_ok[3] = htmlspecialchars($d['username'] ?: '-', ENT_QUOTES, 'UTF-8');
 
-            $data_ok[3] = '<a href="#" onclick="return edit(\''.$d['id'].'\');" class="btn btn-xs btn-success"><i class="fa fa-edit"></i> Edit</a> 
-                <a href="#" onclick="return hapus(\''.$d['id'].'\');" class="btn btn-xs btn-danger"><i class="fa fa-remove"></i> Hapus</a> ';
+            $data_ok[4] = '<a href="#" onclick="return edit(\''.$d['id'].'\');" class="btn btn-xs btn-success"><i class="fa fa-edit"></i> Edit</a> '
+                . '<a href="#" onclick="return hapus(\''.$d['id'].'\');" class="btn btn-xs btn-danger"><i class="fa fa-remove"></i> Hapus</a> ';
 
             $data[] = $data_ok;
         }

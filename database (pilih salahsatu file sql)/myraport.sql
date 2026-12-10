@@ -142,7 +142,8 @@ CREATE TABLE `m_mapel` (
   `kd_singkat` varchar(5) NOT NULL,
   `nama` varchar(150) NOT NULL,
   `kkm` int(2) NOT NULL,
-  `is_sikap` enum('0','1') NOT NULL
+  `is_sikap` enum('0','1') NOT NULL,
+  `kategori_penilaian` enum('without_written','with_performance','without_performance') NOT NULL DEFAULT 'without_performance'
 ) ENGINE=InnoDB DEFAULT CHARSET=latin1;
 
 --
@@ -161,6 +162,13 @@ INSERT INTO `m_mapel` (`id`, `kelompok`, `tambahan_sub`, `kd_singkat`, `nama`, `
 (13, 'B', 'NO', 'PJKES', 'Pendidikan Jasmani, Olahraga, dan Kesehatan', 67, '0'),
 (15, 'B', 'MULOK', 'PLH', 'Pendidikan Lingkungan Hidup', 0, '0'),
 (19, 'B', 'MULOK', 'B.ING', 'Bahasa Inggris', 66, '0');
+
+UPDATE `m_mapel`
+SET `kategori_penilaian` = CASE
+  WHEN `kd_singkat` IN ('SBUD', 'PJKES', 'PE', 'MUS', 'ART', 'PKWU', 'BTQ', 'TH', 'HMT') THEN 'without_written'
+  WHEN `kd_singkat` IN ('B.ARB', 'B.ING', 'ENG', 'ARAB', 'SCIE', 'PHY', 'CHEM', 'BIO', 'CS', 'GP', 'IPA', 'MAND') THEN 'with_performance'
+  ELSE 'without_performance'
+END;
 
 -- --------------------------------------------------------
 
@@ -703,7 +711,7 @@ INSERT INTO `t_naikkelas` (`id`, `id_siswa`, `ta`, `naik`, `catatan_wali`) VALUE
 CREATE TABLE `t_nilai` (
   `id` int(6) NOT NULL,
   `tasm` varchar(5) NOT NULL DEFAULT '0',
-  `jenis` enum('h','t','a') NOT NULL,
+  `jenis` enum('h','t','a','p','b','c') NOT NULL,
   `id_guru_mapel` int(6) NOT NULL,
   `id_mapel_kd` int(6) NOT NULL,
   `id_siswa` int(6) NOT NULL,
@@ -4009,10 +4017,27 @@ INSERT INTO `t_nilai_ekstra` (`id`, `tasm`, `id_ekstra`, `id_siswa`, `nilai`, `d
 CREATE TABLE `t_nilai_ket` (
   `id` int(6) NOT NULL,
   `tasm` varchar(5) NOT NULL,
+  `jenis` enum('h','p') NOT NULL DEFAULT 'h',
   `id_guru_mapel` int(6) NOT NULL,
   `id_mapel_kd` int(6) NOT NULL,
   `id_siswa` int(6) NOT NULL,
   `nilai` int(6) NOT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=latin1;
+
+--
+-- Struktur dari tabel `t_nilai_buzz_detail`
+--
+
+CREATE TABLE `t_nilai_buzz_detail` (
+  `id` int(10) unsigned NOT NULL AUTO_INCREMENT,
+  `id_guru_mapel` int(6) NOT NULL,
+  `id_siswa` int(6) NOT NULL,
+  `tasm` varchar(5) NOT NULL,
+  `item_id` varchar(100) NOT NULL,
+  `item_title` varchar(255) NOT NULL,
+  `nilai` decimal(7,2) NOT NULL,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `uq_t_nilai_buzz_item` (`id_guru_mapel`,`id_siswa`,`tasm`,`item_id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=latin1;
 
 --
@@ -6205,7 +6230,7 @@ ALTER TABLE `t_nilai_ekstra`
 -- Indeks untuk tabel `t_nilai_ket`
 --
 ALTER TABLE `t_nilai_ket`
-  ADD PRIMARY KEY (`tasm`,`id_guru_mapel`,`id_mapel_kd`,`id_siswa`),
+  ADD PRIMARY KEY (`tasm`,`jenis`,`id_guru_mapel`,`id_mapel_kd`,`id_siswa`),
   ADD UNIQUE KEY `id` (`id`);
 
 --

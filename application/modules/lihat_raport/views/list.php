@@ -53,11 +53,11 @@
                                             <?php if ($_th == $sk['ta']) { ?>
                                                 <?php $url = $bool ? "cetak_ikm" : "cetak"; ?>
                                                 <?php if ($tglmid <= $today) { ?>
-                                                    <a href="<?= base_url() . "cetak_raport_pts" . "/mhis/" . $sk['id_siswa'] . "/" . $th['tahun']; ?>" class="btn btn-success btn-sm" target="_blank"><i class="fa fa-print"></i> Midterm Report</a>
+                                                    <a href="<?= base_url() . "stakeholder_survey/check/" . $sk['id_siswa'] . "/" . $th['tahun'] . "/MIDTERM"; ?>" class="btn btn-success btn-sm" target="_blank"><i class="fa fa-print"></i> Midterm Report</a>
                                                 <?php } ?>
                                                 <?php if ($tglfinal <= $today) { ?>
                                                     <a href="<?= base_url() . "cetak_raport" . "/diknas/" . $sk['id_siswa'] . "/" . $th['tahun']; ?>" class="btn btn-success btn-sm" target="_blank"><i class="fa fa-print"></i> Raport Diknas</a>
-                                                    <a href="<?= base_url() . "cetak_raport" . "/mhis/" . $sk['id_siswa'] . "/" . $th['tahun']; ?>" class="btn btn-success btn-sm" target="_blank"><i class="fa fa-print"></i> Final Report</a>
+                                                    <a href="<?= base_url() . "stakeholder_survey/check/" . $sk['id_siswa'] . "/" . $th['tahun'] . "/FINAL"; ?>" class="btn btn-success btn-sm" target="_blank"><i class="fa fa-print"></i> Final Report</a>
                                                     <?php if ($bool) { ?>
                                                         <a style="<?=$th['tahun'] >= 20251?"display:none":""?>" href="https://report.mhis.link/bangka/secondary/cetak_raport/cetak_projek/<?php echo $sk['id_siswa'] . "/" . $th['tahun']; ?>" class="btn btn-success btn-sm" target="_blank"><i class="fa fa-print"></i> Report Project P5</a>
                                                         <a href="https://report.mhis.link/bangka/secondary/cetak_raport/cetak_tahfiz/<?php echo $sk['id_siswa'] . "/" . $th['tahun']; ?>" class="btn btn-success btn-sm" target="_blank"><i class="fa fa-print"></i> Tahfiz Report</a>

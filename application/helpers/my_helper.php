@@ -148,6 +148,7 @@ function generate_menu($level, $is_wali = false)
 					<li><a href="' . base_url() . 'data_guru"><i class="pe-7s-users"></i><p>Master Teachers</p></a></li>
 					<li><a href="' . base_url() . 'data_siswa"><i class="pe-7s-smile"></i><p>Master Students</p></a></li>
 					<li><a href="' . base_url() . 'data_kelas"><i class="pe-7s-global"></i><p>Master Classes</p></a></li>
+					<li><a href="' . base_url() . 'stakeholder_survey"><i class="pe-7s-note2"></i><p>Stakeholder Survey</p></a></li>
 					<li class="dropdown">
                        <a href="#" class="dropdown-toggle" data-toggle="dropdown" role="button" aria-expanded="false"><i class="pe-7s-notebook"></i><p>Master P5</p></a>
                         <ul class="dropdown-menu" role="menu" style="
@@ -184,6 +185,7 @@ function generate_menu($level, $is_wali = false)
 		<li><a href="' . base_url() . 'lesson_plan"><i class="pe-7s-magic-wand"></i><p>Lesson Plan Generator <span class="flying-badge">NEW</span></p></a></li>
 		<li><a href="' . base_url() . 'view_mapel"><i class="pe-7s-note2"></i><p>Subjects</p></a></li>
 		            <li><a href="' . base_url() . 'riwayat_mengajar"><i class="pe-7s-file"></i><p>Teaching History</p></a></li>
+		            <li><a href="' . base_url() . 'view_ledger"><i class="pe-7s-bookmarks"></i><p>View Ledger</p></a></li>
 					';
 		$menu .= $is_wali == TRUE ? '<li class="devider"></li>
 		                            <li><a href="' . base_url() . 'pengumuman"><i class="pe-7s-bell"></i><p>Pengumuman</p></a></li>
@@ -476,30 +478,15 @@ function get_nilai_utama($table, $id_siswa, $tasm, $mid = false)
 }
 function get_nilai_uts($table, $id_siswa, $tasm, $mid = false)
 {
-	$query = "OR
-                        a.jenis= 'c'
-                        AND a.id_siswa = $id_siswa
-                        AND a.tasm = '" . $tasm . "'
-                        OR
-                        a.jenis= 'a'
-                        AND a.id_siswa = $id_siswa
-                        AND a.tasm = '" . $tasm . "'
-                        OR
-                        a.jenis= 'p'
-                        AND a.id_siswa = $id_siswa
-                        AND a.tasm = '" . $tasm . "'";
-	$query = $mid ? "" : $query;
 	$CI2 = &get_instance();
 	$ambil_uts = $CI2->db->query("SELECT 
                         c.id idmapel, c.kkm, c.lang, a.tasm, c.kd_singkat, a.jenis, a.catatan, a.nilai as nilai
                         FROM $table a
                         INNER JOIN m_mapel c ON a.id_mapel_kd = c.id
-                        WHERE 
-                        a.jenis= 't'
-                        AND a.id_siswa = $id_siswa
-                        AND a.tasm = '" . $tasm . "'
-                        $query
-                        ")->result_array();
+                        WHERE a.jenis IN ('t', 'a', 'p', 'b', 'c')
+                          AND a.id_siswa = ?
+                          AND a.tasm = ?
+                        ", [$id_siswa, $tasm])->result_array();
 	return $ambil_uts;
 }
 
@@ -609,5 +596,16 @@ function insert_icb_pss_la($id_siswa, $tasm, $table, $id_rapor, $periode)
 		$CI2->db->query("INSERT INTO t_raport_character (id_rapor,id_mapel,mapel,kd_singkat,kkm,tasm,jenis,nilai,nama_kd,periode) 
                             VALUES ($id_rapor,'" . $val["idmapel"] . "','" . $val["nama"] . "','" . $val["kd_singkat"] . "','" . $val['kkm'] . "','" . $val["tasm"] . "'
                             ,'" . $val["jenis"] . "','" . $val['nilai'] . "','" . addslashes($val["nama_kd"]) . "','" . $periode . "')");
+	}
+}
+if (!function_exists('release_session_lock')) {
+	/**
+	 * Release PHP file session lock early for long-running or parallel requests.
+	 */
+	function release_session_lock()
+	{
+		if (session_status() === PHP_SESSION_ACTIVE) {
+			session_write_close();
+		}
 	}
 }
