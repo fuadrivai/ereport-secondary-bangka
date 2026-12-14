@@ -1015,8 +1015,8 @@ class Stakeholder_survey extends CI_Controller
         foreach ($answer_rows as $answer_row) {
             $question_id = (int) $answer_row['question_id'];
             $answers_by_question[$question_id] = $answer_row['answer'];
-            if (isset($answer_row['answer_comment'])) {
-                $comments_by_question[$question_id] = $answer_row['answer_comment'];
+            if (isset($answer_row['comment'])) {
+                $comments_by_question[$question_id] = $answer_row['comment'];
             }
         }
         $matrix_by_item = array();
@@ -1152,7 +1152,8 @@ class Stakeholder_survey extends CI_Controller
                 );
                 if (
                     $question['question_type'] === 'RADIO'
-                    && !empty($comments_by_question[$question_id])
+                    && isset($comments_by_question[$question_id])
+                    && trim((string) $comments_by_question[$question_id]) !== ''
                     && !empty($question['comment_prompt'])
                 ) {
                     $display_answers[] = array(
@@ -1274,10 +1275,10 @@ class Stakeholder_survey extends CI_Controller
                     $answer_text = $option
                         ? $option['option_label'] . (!empty($option['option_label_indonesian']) ? ' / ' . $option['option_label_indonesian'] : '')
                         : $answer_text;
-                    if (!empty($question['comment_prompt']) && !empty($answer['answer_comment'])) {
+                    if (!empty($question['comment_prompt']) && isset($answer['comment']) && trim((string) $answer['comment']) !== '') {
                         $comment_label = $question['comment_prompt']
                             . (!empty($question['comment_prompt_indonesian']) ? ' / ' . $question['comment_prompt_indonesian'] : '');
-                        $answer_text .= "\n" . $comment_label . ': ' . $answer['answer_comment'];
+                        $answer_text .= "\n" . $comment_label . ': ' . $answer['comment'];
                     }
                 } elseif ($answer && $question['question_type'] === 'RATING') {
                     $rating = (int) $answer_text;
@@ -1387,8 +1388,8 @@ class Stakeholder_survey extends CI_Controller
         $this->d['report_type'] = $report_type;
         $this->d['survey_error'] = $this->session->flashdata('survey_error');
         $old_answers = $this->session->flashdata('survey_answers');
-        $this->d['old_answers'] = !empty($old_answers)
-            ? (array) $old_answers
+        $this->d['old_answers'] = is_array($old_answers)
+            ? $old_answers
             : $this->survey->get_old_answers($survey_id, $student_id);
         $old_matrix_answers = $this->session->flashdata('survey_matrix_answers');
         $this->d['old_matrix_answers'] = is_array($old_matrix_answers)
@@ -1398,6 +1399,8 @@ class Stakeholder_survey extends CI_Controller
         $this->d['old_comment_answers'] = is_array($old_comment_answers)
             ? $old_comment_answers
             : $this->survey->get_old_comments($survey_id, $student_id);
+        $this->d['has_server_answers'] = is_array($old_answers) || is_array($old_matrix_answers) || is_array($old_comment_answers);
+        $this->d['draft_key'] = 'stakeholder-survey:' . (int) $this->session->userdata($this->sespre . 'id') . ':' . $student_id . ':' . $survey_id;
         $this->load->view('parent/form', $this->d);
     }
 
@@ -1708,6 +1711,7 @@ class Stakeholder_survey extends CI_Controller
 
         $this->session->unset_userdata('stakeholder_survey_review');
         $this->session->unset_userdata('stakeholder_survey_redirect');
+        $this->session->set_flashdata('stakeholder_survey_completed', $survey_id);
         redirect('stakeholder_survey/success/' . $survey_id);
     }
 
@@ -1723,6 +1727,9 @@ class Stakeholder_survey extends CI_Controller
 
         $this->d['survey'] = $survey;
         $this->d['report_url'] = base_url('lihat_raport');
+        $this->d['draft_key'] = (int) $this->session->flashdata('stakeholder_survey_completed') === $survey_id
+            ? 'stakeholder-survey:' . (int) $this->session->userdata($this->sespre . 'id') . ':' . $student_id . ':' . $survey_id
+            : null;
         $this->load->view('parent/success', $this->d);
     }
 
